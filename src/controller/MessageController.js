@@ -1,0 +1,44 @@
+const { response } = require("express");
+const { MessageService } = require("../service/MessageService");
+const { sendSuccessResponse, sendErrorResponse } = require("./Controller");
+class MessageController {
+  constructor() {
+    this.messageService = new MessageService();
+  }
+  createMessage = async (req, res) => {
+    try {
+      const response = await this.messageService.createMessage(req.body);
+      console.log("message controller", response);
+      sendSuccessResponse(res, response);
+    } catch (e) {
+      console.log("message controller error", e);
+      sendErrorResponse(res, e);
+    }
+  };
+
+  deleteMessage = async (req, res) => {
+    try {
+      const response = await this.messageService.deleteMessage(
+        req.params.msg_id
+      );
+      console.log(" delete message controller", response, req.params.msg_id);
+      return sendSuccessResponse(res, response);
+    } catch (e) {
+      console.log("message controller error", e);
+      sendErrorResponse(res, e);
+    }
+  };
+
+  getFeed = async (req, res) => {
+    try {
+      const feedResponse = await this.messageService.generateFeed(
+        req.body.user_id
+      );
+      return sendSuccessResponse(res, feedResponse);
+    } catch (e) {
+      sendErrorResponse(res, e);
+    }
+  };
+}
+
+module.exports = { MessageController };

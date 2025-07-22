@@ -1,0 +1,35 @@
+/**
+ * Get issue IDs that are within the geometry of given county IDs.
+ * Assumes issues table has 'geom' column of type GEOMETRY(POINT)
+ * and counties table has 'geom' column of type GEOMETRY(POLYGON).
+ *
+ * @param {number[]} countyIds
+ * @returns {Promise<number[]>} Array of issue IDs
+ */
+const pool = require("../../config/postgres/db");
+
+module.exports.insertLocationToPostGIS = async function (lat, lng) {
+  const query = `
+          INSERT INTO locations (geom)
+          VALUES (ST_SetSRID(ST_MakePoint($1, $2), 4326))
+          RETURNING id
+        `;
+  const values = [lng, lat];
+  const result = await pool.query(query, values);
+  return result.rows[0].id;
+};
+
+module.exports.getTopIssuesLocation = async function (countyIds, limit = 2) {
+  console.log(countyIds);
+  const query = `
+    SELECT i.id, i.created_at
+    FROM locations i
+    JOIN county_ireland c ON ST_Contains(c.wkb_geometry, i.geom)
+    WHERE c.fid = ANY($1)
+    ORDER BY i.created_at DESC
+    LIMIT $2
+  `;
+  const { rows } = await pool.query(query, [countyIds, limit]);
+  return rows;
+  // console.log(rows.map((row) => ({ id: row.id, created_at: row.created_at })));
+};
