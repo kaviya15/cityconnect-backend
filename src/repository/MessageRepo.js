@@ -21,3 +21,13 @@ module.exports.createMessage = async function (body) {
     throw err;
   }
 };
+module.exports.getMessage = async function (msg_id) {
+  // List of issue Ids
+  // return the feeds/messaages
+  try {
+    const feeds = await Issue.find({ _id: msg_id });
+    return feeds;
+  } catch (err) {
+    throw err;
+  }
+};

@@ -10,5 +10,6 @@ router.post(
 );
 router.delete("/:msg_id", messageController.deleteMessage);
 router.post("/get_feeds", messageController.getFeed);
+router.get("/msg/:msg_id", messageController.getMessage);
 
 module.exports = router;

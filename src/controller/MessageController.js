@@ -39,6 +39,17 @@ class MessageController {
       sendErrorResponse(res, e);
     }
   };
+
+  getMessage = async (req, res) => {
+    try {
+      const feedResponse = await this.messageService.getMessage(
+        req.params.msg_id
+      );
+      return sendSuccessResponse(res, feedResponse);
+    } catch (e) {
+      sendErrorResponse(res, e);
+    }
+  };
 }
 
 module.exports = { MessageController };
