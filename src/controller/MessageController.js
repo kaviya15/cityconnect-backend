@@ -4,6 +4,7 @@ const { sendSuccessResponse, sendErrorResponse } = require("./Controller");
 class MessageController {
   constructor() {
     this.messageService = new MessageService();
+    console.log(this.messageService);
   }
   createMessage = async (req, res) => {
     try {
@@ -48,6 +49,18 @@ class MessageController {
       return sendSuccessResponse(res, feedResponse);
     } catch (e) {
       sendErrorResponse(res, e);
+    }
+  };
+
+  getNearbyIssues = async (req, res) => {
+    const { lat, lng } = req.body;
+    console.log("controller", this.messageService);
+
+    try {
+      const issues = await this.messageService.findNearbyIssues(lat, lng);
+      res.json({ success: true, issues });
+    } catch (error) {
+      res.status(500).json({ success: false, message: error.message });
     }
   };
 }

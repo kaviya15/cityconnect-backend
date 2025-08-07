@@ -33,3 +33,35 @@ module.exports.getTopIssuesLocation = async function (countyIds, limit = 2) {
   return rows;
   // console.log(rows.map((row) => ({ id: row.id, created_at: row.created_at })));
 };
+
+/**
+ * Finds all issues within nkm of a given latitude and longitude.
+ * @param {number} lat - Latitude of the user's location
+ * @param {number} lng - Longitude of the user's location
+ * @returns {Promise<Array>} - List of nearby issue rows
+ */
+module.exports.getNearbyIssues = async (lat, lng, n) => {
+  // const query = `
+  //   SELECT id,ST_X(geom) AS longitude,ST_Y(geom) AS latitude
+  //   FROM locations
+  //   WHERE ST_DWithin(
+  //     geom::geography,
+  //     ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
+  //     $3
+  //   );
+  // `;
+  const query = `
+    SELECT id
+    FROM locations
+    WHERE ST_DWithin(
+      geom::geography,
+      ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
+      $3
+    );
+  `;
+  const values = [lng, lat, n]; // Note: lng first
+
+  const result = await pool.query(query, values);
+  console.log("db result", result.rows);
+  return result.rows;
+};
