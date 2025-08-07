@@ -12,7 +12,7 @@ const {
 const router = express.Router();
 
 // POST request to create a new user
-router.get("/auth", authentication);
+router.get("/auth/validate_token", authentication);
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/reset_password", resetPassword);

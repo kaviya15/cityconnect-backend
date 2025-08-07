@@ -1,5 +1,5 @@
 const userService = require("../service/userService");
-// const { generateToken, verifyToken } = require("../utils/jwt");
+const { generateToken, verifyToken } = require("../utils/jwt_auth");
 const { sendSuccessResponse, sendErrorResponse } = require("./Controller");
 
 const registerUser = async (req, res) => {
@@ -10,8 +10,8 @@ const registerUser = async (req, res) => {
       httpOnly: true,
       SameSite: "None",
     });
-    const { token, ...rest } = newUser;
-    res.status(201).json(rest);
+    // const { token, ...rest } = newUser;
+    res.status(201).json(newUser);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -28,19 +28,23 @@ const getUser = async (req, res) => {
 };
 const loginUser = async (req, res) => {
   try {
+    console.log("login suer");
     const existingUser = await userService.loginUser(req.body);
     const { token, ...rest } = existingUser;
-    if (existingUser) {
-      res.cookie("token", token, {
-        httpOnly: true, // Makes the cookie inaccessible to JavaScript
-        sameSite: "None", // Allow cross-origin cookies
-        secure: true, // Set to false for local dev (no HTTPS)
-        path: "/",
-      });
 
-      sendSuccessResponse(res, rest);
-    }
+    // Set token as cookie (optional, only useful for browser apps)
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: "None",
+      secure: true,
+      path: "/",
+    });
+
+    // ✅ Explicitly include token in JSON response
+    console.log("login sucess", existingUser);
+    sendSuccessResponse(res, existingUser);
   } catch (e) {
+    console.log("login error", e);
     sendErrorResponse(res, e);
   }
 };
@@ -67,6 +71,7 @@ const resetPassword = async (req, res) => {
 const getUserProfile = async (req, res) => {
   try {
     const userProfile = await userService.getUserProfile(req.params.id);
+    console.log(req.params.id, "req.params.id");
     if (userProfile.error) {
       return res
         .status(result.statusCode || 500)
@@ -92,17 +97,28 @@ const logout = async (req, res) => {
 };
 
 const authentication = async (req, res) => {
-  const token = req.cookies.token;
-  if (!token) return res.status(401).json({ message: "Unauthorized" });
+  const authHeader = req.headers.authorization; // lowercase
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res
+      .status(401)
+      .json({ valid: false, message: "Unauthorized: Missing token" });
+  }
 
+  const token = authHeader.split(" ")[1]; // Extract actual token
+  console.log(token, process.env.SECRET, "tokennnn");
   try {
-    const user = await verifyToken(token, process.env.JWT_SECRET);
+    const user = await verifyToken(token, process.env.SECRET);
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res
+        .status(401)
+        .json({ valid: false, message: "Invalid or expired token" });
     }
-    return res.json({ user });
+
+    return res.status(200).json({ valid: true, user }); // valid token
   } catch (err) {
-    res.status(401).json({ message: "Invalid token" });
+    return res
+      .status(401)
+      .json({ valid: false, message: "Token verification failed" });
   }
 };
 
