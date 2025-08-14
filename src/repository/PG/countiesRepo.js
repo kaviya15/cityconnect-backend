@@ -28,35 +28,7 @@ module.exports.getCounty = async function (lat, long) {
   }
 };
 
-module.exports.getFolloweCounties = async function (usr_id) {
-  try {
-    const result = await pool.query(
-      "SELECT * FROM preferred_counties where user_id = $1",
-      [usr_id]
-    );
-    console.log("DB result", result.rows, usr_id);
-    return result.rows;
-  } catch (error) {
-    console.error("Error fetching counties:", error);
-    throw error;
-  }
-};
-module.exports.addAllCounties = async function (usr_id, values) {
-  try {
-    console.log("model layer", values);
-    for (let val of values) {
-      const result = await pool.query(
-        "INSERT INTO preferred_counties (user_id, county_id) VALUES ($1, $2)",
-        [usr_id, val]
-      );
-    }
 
-    return this.getFolloweCounties(usr_id);
-  } catch (error) {
-    console.error("Error fetching counties:", error);
-    throw error;
-  }
-};
 
 // new County().getAllCounties();
 
