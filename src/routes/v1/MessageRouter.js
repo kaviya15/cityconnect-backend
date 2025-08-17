@@ -12,4 +12,5 @@ router.delete("/:msg_id", messageController.deleteMessage);
 router.post("/get_feeds", messageController.getFeed);
 router.get("/msg/:msg_id", messageController.getMessage);
 router.post("/nearby_issues", messageController.getNearbyIssues);
+router.get("/issues/county/:id", messageController.getIssues);
 module.exports = router;

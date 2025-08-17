@@ -10,6 +10,8 @@ class MessageController {
     try {
       const response = await this.messageService.createMessage(req.body);
       console.log("message controller", response);
+      /** create a notification as well  */
+      
       sendSuccessResponse(res, response);
     } catch (e) {
       console.log("message controller error", e);
@@ -62,6 +64,16 @@ class MessageController {
     } catch (error) {
       res.status(500).json({ success: false, message: error.message });
     }
+  };
+
+  getIssues = async(req,res)=>{
+      const county_id = req.params.id;
+       try {
+         const issues = await this.messageService.getIssues(county_id);
+         res.json({ success: true, issues });
+       } catch (error) {
+         res.status(500).json({ success: false, message: error.message });
+       }
   };
 }
 

@@ -34,5 +34,8 @@ class MessageService extends FeedService {
       throw e;
     }
   }
+
+
+  
 }
 module.exports = { MessageService };

@@ -59,6 +59,25 @@ class FeedService {
       throw new Error("Could not retrieve nearby issues");
     }
   }
+
+  async getIssues(county_id,limit = 10) {
+    if (!county_id) {
+      throw new Error("county id is required");
+    }
+
+    try {
+      console.log("feed");
+      let issues = await getTopIssuesLocation([county_id], limit);
+      issues = issues.map((issue) => issue.id);
+      let messages = await messageRepository.getRecentMessagesForIssues(issues);
+      let { fullDescription, ...rest } = messages;
+      return messages;
+      // return issues;
+    } catch (error) {
+      console.error("Service Error - Nearby Issues:", error);
+      throw new Error("Could not retrieve nearby issues");
+    }
+  }
 }
 
 module.exports = FeedService;
