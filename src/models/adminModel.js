@@ -1,33 +1,35 @@
-const pool = require("../config/postgres/db");
-console.log("admin exec");
+// models/Admin.js
+import mongoose from "mongoose";
 
-const bcrypt = require("bcrypt");
-const saltRounds = 10;
+const AdminSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      required: true, // store as hashed
+    },
+    role: {
+      type: String,
+      enum: ["superadmin", "council_member", "staff"],
+      default: "staff",
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  { timestamps: true }
+);
 
-class Admin {
-  async insertAdmins() {
-    for (const admin of admins) {
-      try {
-        const hashedPassword = await bcrypt.hash(admin.password, saltRounds);
-
-        const query = `
-        INSERT INTO admin_users (county_id, county_name, username, password)
-        VALUES ($1, $2, $3, $4)
-      `;
-
-        await pool.query(query, [
-          admin.county_id,
-          admin.county_name,
-          admin.username,
-          hashedPassword,
-        ]);
-        console.log(`Inserted admin: ${admin.username}`);
-      } catch (error) {
-        console.error(`Error inserting ${admin.username}:`, error);
-      }
-    }
-  }
-}
-
-console.log(`Inserted admin:`);
-module.exports = { Admin };
+export default mongoose.model("Admin", AdminSchema);
