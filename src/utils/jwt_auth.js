@@ -3,7 +3,8 @@ const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.SECRET;
 
 const generateToken = (user) => {
-  return jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: "7d" });
+  console.log("JWT SECRET", process.env.SECRET);
+  return jwt.sign({ userId: user._id }, process.env.SECRET);
 };
 
 const verifyToken = async (token, secret) => {
