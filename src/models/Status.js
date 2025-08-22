@@ -1,5 +1,5 @@
 // models/Status.js
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const StatusSchema = new mongoose.Schema(
   {
@@ -15,9 +15,9 @@ const StatusSchema = new mongoose.Schema(
     },
     stage: {
       type: String,
-      enum: ["open", "inprogress", "closed"],
+      enum: ["Open", "In Progress", "Resolved"],
       required: true,
-      default: "open",
+      default: "Open",
     },
     infoText: {
       type: String,
@@ -28,4 +28,4 @@ const StatusSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Status", StatusSchema);
+module.exports = mongoose.model("Status", StatusSchema);
