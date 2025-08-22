@@ -1,6 +1,4 @@
-// models/Admin.js
-import mongoose from "mongoose";
-
+const mongoose = require("mongoose");
 const AdminSchema = new mongoose.Schema(
   {
     name: {
@@ -24,6 +22,10 @@ const AdminSchema = new mongoose.Schema(
       enum: ["superadmin", "council_member", "staff"],
       default: "staff",
     },
+    county: {
+      type: Number,
+      required:true
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -31,5 +33,4 @@ const AdminSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-export default mongoose.model("Admin", AdminSchema);
+module.exports = mongoose.model("Admin", AdminSchema);
