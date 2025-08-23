@@ -15,7 +15,7 @@ const IssueSchema = new mongoose.Schema(
       maxlength: 300,
     },
     location_id: {
-      type: Number, // This is a reference to the PostGIS location's ID
+      type: Number, // Reference to PostGIS location's ID
       required: true,
     },
     fullDescription: {
@@ -27,10 +27,9 @@ const IssueSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
-
-    coverImageUrl: {
-      type: String,
-      default: null,
+    mediaUrls: {
+      type: [String], // array of S3 URLs
+      default: [],
     },
     location_name: {
       type: String,
@@ -44,6 +43,23 @@ const IssueSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+
+    // 🚨 Emergency Alert fields
+    emergency: {
+      type: Boolean,
+      default: false, // users cannot set, only admin flips this
+    },
+    severity: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: "low",
+    },
+    alertNote: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     createdAt: {
       type: Date,
       default: Date.now,
