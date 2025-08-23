@@ -8,16 +8,44 @@
  */
 const pool = require("../../config/postgres/db");
 
-module.exports.insertLocationToPostGIS = async function (lat, lng) {
-  const query = `
-          INSERT INTO locations (geom)
-          VALUES (ST_SetSRID(ST_MakePoint($1, $2), 4326))
-          RETURNING id
-        `;
-  const values = [lng, lat];
+
+
+/**
+ * Insert a point or polygon into PostGIS.
+ * @param {number} lat - latitude (for point)
+ * @param {number} lng - longitude (for point)
+ * @param {string|null} affectedArea - GeoJSON string (for polygon)
+ * @returns {number} - location id
+ */
+module.exports.insertLocationToPostGIS = async function (
+  lat,
+  lng,
+  affectedArea = null
+) {
+  let query, values;
+
+  if (affectedArea) {
+    // Polygon
+    query = `
+      INSERT INTO locations (geom)
+      VALUES (ST_SetSRID(ST_GeomFromGeoJSON($1), 4326))
+      RETURNING id
+    `;
+    values = [affectedArea];
+  } else {
+    // Point
+    query = `
+      INSERT INTO locations (geom)
+      VALUES (ST_SetSRID(ST_MakePoint($1, $2), 4326))
+      RETURNING id
+    `;
+    values = [lng, lat]; // important: lng first
+  }
+
   const result = await pool.query(query, values);
   return result.rows[0].id;
 };
+
 
 module.exports.getTopIssuesLocation = async function (countyIds, limit = 2) {
   console.log(countyIds);
@@ -40,18 +68,38 @@ module.exports.getTopIssuesLocation = async function (countyIds, limit = 2) {
  * @param {number} lng - Longitude of the user's location
  * @returns {Promise<Array>} - List of nearby issue rows
  */
+// module.exports.getNearbyIssues = async (lat, lng, n) => {
+//   // const query = `
+//   //   SELECT id,ST_X(geom) AS longitude,ST_Y(geom) AS latitude
+//   //   FROM locations
+//   //   WHERE ST_DWithin(
+//   //     geom::geography,
+//   //     ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
+//   //     $3
+//   //   );
+//   // `;
+//   const query = `
+//     SELECT id
+//     FROM locations
+//     WHERE ST_DWithin(
+//       geom::geography,
+//       ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
+//       $3
+//     );
+//   `;
+//   const values = [lng, lat, n]; // Note: lng first
+
+//   const result = await pool.query(query, values);
+//   console.log("db result", result.rows);
+//   return result.rows;
+// };
+
+
 module.exports.getNearbyIssues = async (lat, lng, n) => {
-  // const query = `
-  //   SELECT id,ST_X(geom) AS longitude,ST_Y(geom) AS latitude
-  //   FROM locations
-  //   WHERE ST_DWithin(
-  //     geom::geography,
-  //     ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
-  //     $3
-  //   );
-  // `;
   const query = `
-    SELECT id
+    SELECT 
+      id,
+      ST_AsGeoJSON(geom) AS geometry
     FROM locations
     WHERE ST_DWithin(
       geom::geography,
@@ -59,9 +107,11 @@ module.exports.getNearbyIssues = async (lat, lng, n) => {
       $3
     );
   `;
-  const values = [lng, lat, n]; // Note: lng first
+  const values = [lng, lat, n]; // lng first
 
   const result = await pool.query(query, values);
-  console.log("db result", result.rows);
-  return result.rows;
+  return result.rows.map((row) => ({
+    id: row.id,
+    geometry: JSON.parse(row.geometry),
+  }));
 };
