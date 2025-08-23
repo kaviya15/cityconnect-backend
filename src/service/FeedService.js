@@ -41,26 +41,55 @@ class FeedService {
     return messages;
   }
 
+  // async findNearbyIssues(lat, lng, radius = 10000) {
+  //   if (!lat || !lng) {
+  //     throw new Error("Latitude and Longitude are required");
+  //   }
+
+  //   try {
+  //     console.log("feed");
+  //     let issues = await getNearbyIssues(lat, lng, radius);
+  //     issues = issues.map((issue) => issue.id);
+  //     let messages = await messageRepository.getRecentMessagesForIssues(issues);
+  //     let { fullDescription, ...rest } = messages;
+  //     return messages;
+  //     // return issues;
+  //   } catch (error) {
+  //     console.error("Service Error - Nearby Issues:", error);
+  //     throw new Error("Could not retrieve nearby issues");
+  //   }
+  // }
+
   async findNearbyIssues(lat, lng, radius = 10000) {
-    if (!lat || !lng) {
-      throw new Error("Latitude and Longitude are required");
-    }
+    if (!lat || !lng) throw new Error("Latitude and Longitude are required");
 
     try {
-      console.log("feed");
-      let issues = await getNearbyIssues(lat, lng, radius);
-      issues = issues.map((issue) => issue.id);
-      let messages = await messageRepository.getRecentMessagesForIssues(issues);
-      let { fullDescription, ...rest } = messages;
-      return messages;
-      // return issues;
+      // Step 1: PostGIS query
+      const pgIssues = await getNearbyIssues(lat, lng, radius);
+      const ids = pgIssues.map((p) => p.id);
+
+      // Step 2: Fetch Mongo issues
+      const mongoIssues = await messageRepository.getRecentMessagesForIssues(
+        ids
+      );
+
+      // Step 3: Merge geometry into each Mongo issue
+      const combined = mongoIssues.map((m) => {
+        const pg = pgIssues.find((p) => p.id === m.location_id);
+        return {
+          ...(m.toObject?.() || m),
+          geometry: pg ? pg.geometry : null,
+        };
+      });
+
+      return combined;
     } catch (error) {
       console.error("Service Error - Nearby Issues:", error);
       throw new Error("Could not retrieve nearby issues");
     }
   }
 
-  async getIssues(county_id,limit = 10) {
+  async getIssues(county_id, limit = 10) {
     if (!county_id) {
       throw new Error("county id is required");
     }

@@ -5,14 +5,40 @@ const FeedService = require("./FeedService");
 class MessageService extends FeedService {
   async createMessage(body) {
     try {
-      const id = await insertLocationToPostGIS(body.lat, body.lng);
+      // Insert into PostGIS (point if lat/lng only, polygon if affectedArea is provided)
+
+      if (body.affectedArea) {
+        const parsed = JSON.parse(body.affectedArea);
+        // if it's a FeatureCollection or Feature, extract geometry
+        if (parsed.type === "Feature") {
+          body.affectedArea = JSON.stringify(parsed.geometry);
+        } else if (parsed.type === "FeatureCollection") {
+          // take first feature
+          body.affectedArea = JSON.stringify(parsed.features[0].geometry);
+        } else {
+          body.affectedArea = body.affectedArea; // already geometry
+        }
+      }
+      console.log("Affected area", body.affectedArea);
+      const id = await insertLocationToPostGIS(
+        body.lat,
+        body.lng,
+        body.affectedArea ?? null
+      );
+
+      // Determine county name (using centroid lat/lng)
       const location_name = await getCounty(
         parseFloat(body.lat),
         parseFloat(body.lng)
       );
+
+      // Attach metadata
       body["location_id"] = id;
       body["location_name"] = location_name;
+
+      // Save metadata in Mongo
       const msg_created_response = await createMessage(body);
+
       console.log(
         "message service-create message success",
         msg_created_response
@@ -34,8 +60,5 @@ class MessageService extends FeedService {
       throw e;
     }
   }
-
-
-  
 }
 module.exports = { MessageService };
