@@ -7,7 +7,7 @@ console.log(
   "controller",
   typeof countiesController.getCountiesName
 );
-router.get("/get_counties", countiesController.getCountiesName);
+router.get("/get_counties/:id", countiesController.getCountiesName);
 router.post("/follow_counties", countiesController.addCountiesName);
 router.post("/get_following_counties", countiesController.getFolloweCounties);
 router.post("/unfollow_counties", countiesController.unFollowCounties);

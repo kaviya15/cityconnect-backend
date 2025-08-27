@@ -11,7 +11,9 @@ class CountiesController {
     try {
       // make service call
       console.log("Counties get name controller");
-      const get_counties = await this.CountiesService.getCountiesNamesService();
+      const get_counties = await this.CountiesService.getCountiesNamesService(
+        req.params.id
+      );
       if (Array.isArray(get_counties) && get_counties.length > 0) {
         sendSuccessResponse(res, get_counties);
       } else {
@@ -50,8 +52,8 @@ class CountiesController {
   unFollowCounties = async (req, res) => {
     try {
       const get_counties = await this.CountiesService.unFollowCounties(
-        req.body.user_id,
-        req.body.counties
+        req.body.id,
+        req.body.county_ids
       );
       console.log("following counties", get_counties);
       sendSuccessResponse(res, get_counties);

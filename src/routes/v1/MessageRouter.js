@@ -14,4 +14,5 @@ router.post("/get_feeds", messageController.getFeed);
 router.get("/msg/:msg_id", messageController.getMessage);
 router.post("/nearby_issues", messageController.getNearbyIssues);
 router.get("/issues/county/:id", messageController.getIssues);
+router.get("/get_my_issues/:id", messageController.getUserIssues);
 module.exports = router;

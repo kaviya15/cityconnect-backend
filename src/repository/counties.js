@@ -17,7 +17,14 @@ class CountyRepo {
   }
   async getFollowingCounties(user_id) {
     const user = await User.findById(user_id);
+    console.log("user", user, user_id);
     return user.followed_counties;
+  }
+  
+  async followerUserIdsForCounty(county_id) {
+    // Match on array of followed_counties with { county_id: Number }
+    const users = await User.find({ "followed_counties.county_id": county_id }).select("_id").lean();
+    return users.map((u) => String(u._id));
   }
 
   async unFollowCounty(user_id, countyIds) {

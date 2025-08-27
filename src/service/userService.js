@@ -53,22 +53,19 @@ const loginUser = async (body) => {
 const getUserProfile = async (userId) => {
   try {
     // 1. Find the user by ID
+    console.log("userId", userId);
     const user = await User.findById(userId).lean(); // .lean() improves read performance
     if (!user) return { error: "User not found", statusCode: 404 };
-
-    // 2. Get the followed county names only
-    const followedCountyNames = user.followed_counties.map(
-      (c) => c.county_name
-    );
-
     // 3. Count how many issues the user has created
     const issueCount = await Issue.countDocuments({ userId });
 
     // 4. Return the profile details
     return {
       name: user.name,
-      followedCounties: followedCountyNames,
-      issuesCreated: issueCount,
+      avatar: "",
+      handle: "",
+      issuesCount: issueCount,
+      savedCount: 3,
     };
   } catch (err) {
     console.error("Error in getUserProfile:", err);

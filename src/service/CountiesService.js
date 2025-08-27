@@ -1,4 +1,4 @@
-const { getAllCounties } = require("../repository/counties");
+const { getAllCounties } = require("../repository/PG/countiesRepo");
 const CountyRepo = require("../repository/counties");
 const { Admin } = require("../models/adminModel");
 class CountiesService {
@@ -8,20 +8,28 @@ class CountiesService {
     console.log("instantitating inside serivice");
   }
 
-  async getCountiesNamesService() {
+  async getCountiesNamesService(user_id) {
     console.log("Counties get name service");
     // format data
     try {
       const response = await getAllCounties();
+      const following_county = await this.getFolloweCountiesService(user_id);
+
+      const followed_county_names = following_county.map((c) => c.county_name);
+      console.log("Following county", followed_county_names);
       let result = [];
       for (let resp of response) {
-        result.push({
-          id: resp.fid,
-          counties_name: resp.name_en
-            ? resp.name_en.split(" ")[1]
-            : resp.alt_name.split(" ")[1],
-          selected: false,
-        });
+        console.log("Following county", resp.name_en);
+        const c_name = resp.name_en
+          ? resp.name_en.split(" ")[1]
+          : resp.alt_name.split(" ")[1];
+        if (!followed_county_names.includes(c_name)) {
+          result.push({
+            id: resp.fid,
+            county_name: c_name,
+            selected: false,
+          });
+        }
       }
       return result;
     } catch (e) {
@@ -51,7 +59,7 @@ class CountiesService {
     }
   }
 
-  async getFolloweCountiesService(user_id, counties) {
+  async unFollowCounties(user_id, counties) {
     console.log("Counties add name service");
     // format data
     try {

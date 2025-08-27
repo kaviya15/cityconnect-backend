@@ -13,6 +13,20 @@ const startConversation = async (req, res) => {
   }
 };
 
+
+
+const CheckConversation = async (req, res) => {
+  try {
+    const  issueId= req.params.issue_id;
+    console.log("issueid" ,issueId)
+    const conv = await conversationService.checkConversationExists(issueId);
+    res.status(200).json(conv);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
 const sendMessage = async (req, res) => {
   try {
     const { id } = req.params; // conversationId
@@ -32,6 +46,7 @@ const sendMessage = async (req, res) => {
 const getConversation = async (req, res) => {
   try {
     const { id } = req.params;
+    console.log("id" , id)
     const conv = await conversationService.getConversation(id);
     if (!conv) return res.status(404).json({ error: "Conversation not found" });
     res.json(conv);
@@ -54,4 +69,5 @@ module.exports = {
   sendMessage,
   getConversation,
   listConversations,
+  CheckConversation,
 };

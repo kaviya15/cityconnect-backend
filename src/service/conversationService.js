@@ -8,6 +8,14 @@ const startConversation = async (issueId, starter) => {
   return conversationRepo.createConversation(issueId, [starter]);
 };
 
+const checkConversationExists = async (issueId) => {
+  const conv = await conversationRepo.findByIssueId(issueId);
+  if (conv) {
+    return await getConversation(conv._id);
+  }
+  return null;
+};
+
 const sendMessage = async (
   conversationId,
   senderId,
@@ -15,6 +23,7 @@ const sendMessage = async (
   messageText
 ) => {
   const message = { senderId, senderType, message: messageText };
+  console.log("convo message", message);
   return conversationRepo.addMessage(conversationId, message);
 };
 
@@ -31,4 +40,5 @@ module.exports = {
   sendMessage,
   getConversation,
   listConversations,
+  checkConversationExists,
 };

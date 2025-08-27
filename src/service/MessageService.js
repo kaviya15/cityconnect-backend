@@ -1,6 +1,10 @@
 const { insertLocationToPostGIS } = require("../repository/PG/issuseLocation");
 const { getCounty } = require("../repository/PG/countiesRepo");
-const { createMessage, getMessage } = require("../repository/MessageRepo");
+const {
+  createMessage,
+  getMessage,
+  getUserMessage,
+} = require("../repository/MessageRepo");
 const FeedService = require("./FeedService");
 class MessageService extends FeedService {
   async createMessage(body) {
@@ -54,6 +58,22 @@ class MessageService extends FeedService {
     try {
       const msg_response = await getMessage(msg_id);
 
+      return msg_response;
+    } catch (e) {
+      console.log("message service-create message error", e);
+      throw e;
+    }
+  }
+  async getUserMessage(user_id) {
+    try {
+      let msg_response = await getUserMessage(user_id);
+      msg_response = msg_response.map((msg) => {
+        return {
+          _id: msg._id,
+          title: msg.title,
+          shortDescription: msg.shortDescription,
+        };
+      });
       return msg_response;
     } catch (e) {
       console.log("message service-create message error", e);

@@ -26,6 +26,8 @@ const {
 const messageRepository = require("../repository/MessageRepo.js");
 
 class FeedService {
+
+  
   async generateFeed(userId, limit = 10) {
     let countyIds = await new CountyRepo().getFollowingCounties(userId);
     console.log("county ids followed;:", countyIds);

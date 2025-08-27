@@ -11,7 +11,7 @@ class MessageController {
       const response = await this.messageService.createMessage(req.body);
       console.log("message controller", response);
       /** create a notification as well  */
-      
+
       sendSuccessResponse(res, response);
     } catch (e) {
       console.log("message controller error", e);
@@ -54,6 +54,8 @@ class MessageController {
     }
   };
 
+
+
   getNearbyIssues = async (req, res) => {
     const { lat, lng } = req.body;
     console.log("controller", this.messageService);
@@ -66,14 +68,23 @@ class MessageController {
     }
   };
 
-  getIssues = async(req,res)=>{
-      const county_id = req.params.id;
-       try {
-         const issues = await this.messageService.getIssues(county_id);
-         res.json({ success: true, issues });
-       } catch (error) {
-         res.status(500).json({ success: false, message: error.message });
-       }
+  getIssues = async (req, res) => {
+    const county_id = req.params.id;
+    try {
+      const issues = await this.messageService.getIssues(county_id);
+      res.json({ success: true, issues });
+    } catch (error) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  };
+  getUserIssues = async (req, res) => {
+    const user_id = req.params.id;
+    try {
+      const issues = await this.messageService.getUserMessage(user_id);
+      res.json({ success: true, issues });
+    } catch (error) {
+      res.status(500).json({ success: false, message: error.message });
+    }
   };
 }
 
